@@ -9,6 +9,9 @@
 .cxx
 local.properties
 
+# Kiro IDE
+.kiro/
+
 # Report generation artifacts
 *.docx
 *.zip
