@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.devtools.ksp")
 }
+
+// Секрети читаємо з local.properties (не комітиться). Якщо ключа немає — порожній рядок,
+// сервер відповість 401, а застосунок працюватиме офлайн.
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val serverApiKey: String = localProps.getProperty("calendar.apiKey", "")
 
 android {
     namespace = "com.example.calendarapp"
@@ -19,6 +29,14 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        // Адреса сервера синхронізації. 10.0.2.2 — це ПК-хост з погляду емулятора Android.
+        // Для реального телефону замініть на локальну IP-адресу ПК (напр. http://192.168.0.10:8000/)
+        // та додайте її в res/xml/network_security_config.xml.
+        buildConfigField("String", "SERVER_BASE_URL", "\"http://10.0.2.2:8000/\"")
+        // Ключ API береться з local.properties (calendar.apiKey) — файл у .gitignore, у git не потрапляє.
+        // Значення має збігатися з CALENDAR_API_KEY у server/.env.
+        buildConfigField("String", "SERVER_API_KEY", "\"$serverApiKey\"")
     }
 
     buildTypes {
@@ -43,6 +61,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     composeOptions {
@@ -83,6 +102,11 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
+
+    // Network (REST: сервер синхронізації + API свят)
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     // Testing
     testImplementation("junit:junit:4.13.2")

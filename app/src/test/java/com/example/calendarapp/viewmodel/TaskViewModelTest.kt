@@ -4,6 +4,7 @@ import com.example.calendarapp.data.model.Task
 import com.example.calendarapp.data.repository.InMemoryTaskRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -79,6 +80,8 @@ class TaskViewModelTest {
 
     @Test
     fun `toggleTask changes isDone status`() = runTest {
+        // tasks — stateIn(WhileSubscribed): без підписника .value не оновлюється
+        backgroundScope.launch { viewModel.tasks.collect { } }
         taskRepository.insertTask(
             Task(title = "Задача", date = LocalDate.of(2024, 1, 1), isDone = false)
         )
@@ -96,6 +99,8 @@ class TaskViewModelTest {
 
     @Test
     fun `deleteTask removes task from list`() = runTest {
+        // tasks — stateIn(WhileSubscribed): без підписника .value не оновлюється
+        backgroundScope.launch { viewModel.tasks.collect { } }
         taskRepository.insertTask(
             Task(title = "Для видалення", date = LocalDate.of(2024, 1, 1))
         )

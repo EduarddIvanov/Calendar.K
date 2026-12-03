@@ -44,6 +44,7 @@ import java.util.Locale
 @Composable
 fun DayEventsScreen(
     dateString: String,
+    holidayName: String?,
     eventRepository: EventRepository,
     taskViewModel: TaskViewModel,
     onEventClick: (Long) -> Unit,
@@ -76,7 +77,7 @@ fun DayEventsScreen(
             }
         }
     ) { innerPadding ->
-        if (events.isEmpty() && tasks.isEmpty()) {
+        if (events.isEmpty() && tasks.isEmpty() && holidayName == null) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -98,6 +99,23 @@ fun DayEventsScreen(
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                if (holidayName != null) {
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer
+                            )
+                        ) {
+                            Text(
+                                text = "Свято: $holidayName",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.padding(16.dp)
+                            )
+                        }
+                    }
+                }
                 if (events.isNotEmpty()) {
                     item {
                         Text(

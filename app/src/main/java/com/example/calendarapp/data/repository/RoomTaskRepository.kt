@@ -31,10 +31,21 @@ class RoomTaskRepository(
     }
 
     override suspend fun updateTask(task: Task) {
-        taskDao.updateTask(TaskEntity.fromTask(task))
+        val existing = taskDao.getTaskByIdOnce(task.id)
+        taskDao.updateTask(
+            TaskEntity.fromTask(task).copy(
+                serverId = existing?.serverId,
+                dirty = existing?.serverId != null
+            )
+        )
     }
 
     override suspend fun deleteTask(task: Task) {
-        taskDao.deleteTask(TaskEntity.fromTask(task))
+        val existing = taskDao.getTaskByIdOnce(task.id) ?: return
+        if (existing.serverId == null) {
+            taskDao.deleteTask(existing)
+        } else {
+            taskDao.updateTask(existing.copy(deleted = true, dirty = true))
+        }
     }
 }

@@ -35,10 +35,24 @@ class RoomEventRepository(
     }
 
     override suspend fun updateEvent(event: Event) {
-        eventDao.updateEvent(EventEntity.fromEvent(event))
+        // Зберігаємо serverId; якщо запис уже є на сервері — позначаємо як змінений (dirty)
+        val existing = eventDao.getEventByIdOnce(event.id)
+        eventDao.updateEvent(
+            EventEntity.fromEvent(event).copy(
+                serverId = existing?.serverId,
+                dirty = existing?.serverId != null
+            )
+        )
     }
 
     override suspend fun deleteEvent(event: Event) {
-        eventDao.deleteEvent(EventEntity.fromEvent(event))
+        val existing = eventDao.getEventByIdOnce(event.id) ?: return
+        if (existing.serverId == null) {
+            // Запис ніколи не потрапляв на сервер — видаляємо одразу
+            eventDao.deleteEvent(existing)
+        } else {
+            // Soft delete: запис зникне після того, як сервер підтвердить видалення
+            eventDao.updateEvent(existing.copy(deleted = true, dirty = true))
+        }
     }
 }

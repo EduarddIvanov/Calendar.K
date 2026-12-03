@@ -17,3 +17,14 @@ local.properties
 *.zip
 diagrams/
 generate_*.py
+# Server (Python)
+__pycache__/
+.pytest_cache/
+server/*.db
+
+# Secrets
+.env
+server/.env
+
+# Матеріали для звіту
+screenshots/

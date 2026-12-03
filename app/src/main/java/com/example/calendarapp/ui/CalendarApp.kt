@@ -10,6 +10,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -55,11 +56,15 @@ fun CalendarApp() {
 
     // Shared ViewModels
     val calendarViewModel: CalendarViewModel = viewModel(
-        factory = CalendarViewModel.Factory(eventRepository, taskRepository)
+        factory = CalendarViewModel.Factory(
+            eventRepository, taskRepository, app.syncManager, app.holidayRepository
+        )
     )
     val taskViewModel: TaskViewModel = viewModel(
         factory = TaskViewModel.Factory(taskRepository)
     )
+
+    val holidays by calendarViewModel.holidays.collectAsState()
 
     val bottomNavItems = listOf(
         BottomNavItem("Календар", Icons.Default.CalendarMonth, Screen.Calendar),
@@ -125,6 +130,7 @@ fun CalendarApp() {
                 val dateStr = backStackEntry.arguments?.getString("date") ?: ""
                 DayEventsScreen(
                     dateString = dateStr,
+                    holidayName = runCatching { holidays[java.time.LocalDate.parse(dateStr)] }.getOrNull(),
                     eventRepository = eventRepository,
                     taskViewModel = taskViewModel,
                     onEventClick = { eventId ->

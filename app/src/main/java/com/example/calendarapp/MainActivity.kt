@@ -14,6 +14,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.example.calendarapp.ui.theme.CalendarAppTheme
 import com.example.calendarapp.ui.CalendarApp
 
@@ -34,6 +36,13 @@ class MainActivity : ComponentActivity() {
                 CalendarApp()
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Синхронізація з сервером при кожному поверненні в застосунок (помилки мережі не фатальні)
+        val syncManager = (application as CalendarApplication).syncManager
+        lifecycleScope.launch { syncManager.sync() }
     }
 
     /**

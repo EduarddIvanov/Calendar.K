@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,10 +36,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.calendarapp.data.sync.SyncState
 import com.example.calendarapp.viewmodel.CalendarViewModel
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -51,6 +54,8 @@ fun CalendarScreen(
     val daysInMonth by viewModel.daysInMonth.collectAsState(initial = emptyList())
     val daysWithItems by viewModel.daysWithItems.collectAsState(initial = emptySet())
 
+    val syncState by viewModel.syncState.collectAsState()
+    val holidays by viewModel.holidays.collectAsState()
     val firstDayOfWeek = currentYearMonth.atDay(1).dayOfWeek
     val offset = firstDayOfWeek.value - 1
 
@@ -59,6 +64,34 @@ fun CalendarScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
+        // Sync status + manual sync button
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val statusText = when (val s = syncState) {
+                is SyncState.Idle -> ""
+                is SyncState.Syncing -> "Синхронізація…"
+                is SyncState.Success -> "Синхронізовано о ${s.at.format(DateTimeFormatter.ofPattern("HH:mm"))}"
+                is SyncState.Error -> "Сервер недоступний (працюємо офлайн)"
+            }
+            Text(
+                text = statusText,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (syncState is SyncState.Error) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            )
+            IconButton(
+                onClick = { viewModel.syncNow() },
+                enabled = syncState !is SyncState.Syncing
+            ) {
+                Icon(Icons.Filled.Sync, contentDescription = "Синхронізувати")
+            }
+        }
         // Month/Year header with navigation
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -146,6 +179,7 @@ fun CalendarScreen(
                     val today = LocalDate.now()
                     val isToday = currentYearMonth.atDay(day) == today
                     val hasItems = day in daysWithItems
+                    val isHoliday = currentYearMonth.atDay(day) in holidays
 
                     Box(
                         modifier = Modifier
@@ -169,7 +203,9 @@ fun CalendarScreen(
                             Text(
                                 text = day.toString(),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (isToday) {
+                                color = if (isHoliday) {
+                                    MaterialTheme.colorScheme.error
+                                } else if (isToday) {
                                     MaterialTheme.colorScheme.onPrimaryContainer
                                 } else {
                                     MaterialTheme.colorScheme.onSurface

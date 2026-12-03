@@ -7,7 +7,10 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Network access (sync server + public holidays API) -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
+        android:networkSecurityConfig="@xml/network_security_config"
         android:name=".CalendarApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
