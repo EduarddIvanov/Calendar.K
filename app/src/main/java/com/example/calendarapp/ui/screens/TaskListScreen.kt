@@ -1,4 +1,4 @@
-package com.example.calendarapp.ui.screens
+﻿package com.example.calendarapp.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.example.calendarapp.data.model.Task
 import com.example.calendarapp.viewmodel.TaskViewModel
 import java.time.Instant
-import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -179,7 +179,7 @@ fun TaskListScreen(viewModel: TaskViewModel) {
     // Date picker dialog
     if (showDatePicker) {
         val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = newTaskDate?.atStartOfDay(ZoneId.systemDefault())
+            initialSelectedDateMillis = newTaskDate?.atStartOfDay(ZoneOffset.UTC)
                 ?.toInstant()?.toEpochMilli()
         )
         DatePickerDialog(
@@ -188,7 +188,7 @@ fun TaskListScreen(viewModel: TaskViewModel) {
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
                         val date = Instant.ofEpochMilli(millis)
-                            .atZone(ZoneId.systemDefault())
+                            .atZone(ZoneOffset.UTC)
                             .toLocalDate()
                         viewModel.updateNewTaskDate(date)
                     }

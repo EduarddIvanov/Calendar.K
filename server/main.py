@@ -3,13 +3,17 @@
 Запуск (тільки локально):  uvicorn main:app --host 127.0.0.1 --port 8000
 Документація API:          http://127.0.0.1:8000/docs
 """
+import logging
 import os
 import secrets
+import sqlite3
+import time
 from contextlib import asynccontextmanager
 from datetime import date as Date
 from typing import List, Optional
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Response, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, status
+from fastapi.responses import JSONResponse
 
 import database
 from schemas import EventIn, EventOut, TaskIn, TaskOut
@@ -50,6 +54,29 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Calendar Sync API", version="1.0", lifespan=lifespan)
+
+logger = logging.getLogger("calendar.api")
+if not logging.getLogger().handlers:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    """Журнал запитів: метод, шлях, код відповіді, час обробки. Заголовки (ключ) не логуються."""
+    started = time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = (time.perf_counter() - started) * 1000
+    response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.1f}"
+    logger.info("%s %s -> %d (%.1f ms)", request.method, request.url.path,
+                response.status_code, elapsed_ms)
+    return response
+
+
+@app.exception_handler(sqlite3.Error)
+async def database_error_handler(request: Request, exc: sqlite3.Error):
+    """Помилка БД не повинна розкривати деталі клієнту: деталі лише в журналі."""
+    logger.exception("Database error on %s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "Database error"})
 
 
 @app.get("/health")

@@ -109,7 +109,10 @@ fun CalendarScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "${currentYearMonth.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale("uk"))} ${currentYearMonth.year}",
+                    text = "${
+                        currentYearMonth.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale("uk"))
+                            .ifBlank { currentYearMonth.month.getDisplayName(TextStyle.FULL, Locale("uk")) }
+                    } ${currentYearMonth.year}",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )

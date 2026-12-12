@@ -1,4 +1,4 @@
-package com.example.calendarapp.ui.screens
+﻿package com.example.calendarapp.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.example.calendarapp.viewmodel.EventViewModel
 import java.time.Instant
 import java.time.LocalTime
-import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -196,7 +196,7 @@ fun EventFormScreen(
     // Date Picker Dialog
     if (showDatePicker) {
         val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = selectedDate?.atStartOfDay(ZoneId.systemDefault())
+            initialSelectedDateMillis = selectedDate?.atStartOfDay(ZoneOffset.UTC)
                 ?.toInstant()?.toEpochMilli()
         )
         DatePickerDialog(
@@ -205,7 +205,7 @@ fun EventFormScreen(
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
                         val date = Instant.ofEpochMilli(millis)
-                            .atZone(ZoneId.systemDefault())
+                            .atZone(ZoneOffset.UTC)
                             .toLocalDate()
                         viewModel.updateDate(date)
                     }

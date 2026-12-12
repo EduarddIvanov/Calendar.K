@@ -39,8 +39,14 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000
 | DELETE | `/events/{id}` | видалити (204) |
 | GET/POST/PUT/DELETE | `/tasks...` | те саме для задач (`isDone` — булеве поле) |
 
+## Журнал і діагностика
+
+Кожен запит пишеться в журнал (метод, шлях, код, час); заголовки й тіла не логуються.
+Відповідь містить заголовок `X-Process-Time-Ms`. Помилки SQLite клієнту повертаються як
+`500 {"detail":"Database error"}`, деталі лише в журналі.
+
 ## Тести
 
 ```powershell
-python -m pytest -q
+python -m pytest -q   # 14 тестів
 ```
